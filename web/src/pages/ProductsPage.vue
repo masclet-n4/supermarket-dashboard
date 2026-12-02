@@ -32,18 +32,24 @@
 </template>
 
 <script setup lang="ts">
-import {ref} from 'vue'
+import { ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import SearchIcon from "../assets/SearchIcon.svg"
 import ProductCard from "../components/ProductCard.vue";
 import { useProducts } from "../api/useProducts";
 import { PRODUCTS_SORT, type ProductsFilters } from "../enums/products";
 
-const props = defineProps<{ q?: string }>()
-const name = ref<string>(props.q ?? "")
+const route = useRoute()
+const name = ref<string>(String(route.query.q ?? ""))
 const sort = ref<ProductsFilters['sort']>(PRODUCTS_SORT[0])
 const debounceId = ref<ReturnType<typeof setTimeout> | null>(null)
 
-const { getProducts, products, filters } = useProducts({ q: props.q ?? "" })
+const { getProducts, products, filters } = useProducts({ q: name.value })
+
+watch(() => route.query.q, (q) => {
+  name.value = String(q ?? "")
+  void getProducts({ ...filters.value, q: name.value })
+})
 
 function handleFiltersChange(newFilters: ProductsFilters) {
   void getProducts(newFilters)

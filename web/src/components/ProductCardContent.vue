@@ -1,28 +1,30 @@
 <template>
-<div class="flex w-full items-center gap-2 text-[11px]">
-    <div class="w-1/5 shrink-0 self-center">
-        <ProductImage :url="imageUrl"/>
-    </div>
-    <div class="min-w-0 flex-1">
-        <div class="flex gap-2">
-            <div v-if="supermarket"><SupermarketBadge :supermarketName="supermarket.name"/></div>
-                <HistoricalMinimumBadge v-if="isHistoricalMinimum"/>
+<RouterLink :to="`/producto/${product.id}`">
+    <div class="flex w-full items-center gap-2 text-[11px]">
+        <div class="w-1/5 shrink-0 self-center">
+            <ProductImage :url="imageUrl"/>
         </div>
-        <div class="line-clamp-2 font-bold">{{name}}</div>
-        <div class="truncate flex">
-            <div class="font-bold text-sm">{{formatEs(packagePrice)}}€ </div> <div class="self-center ml-1"> · {{formatEs(referencePrice)}}  €/{{quantityUnit}} </div>
+        <div class="min-w-0 flex-1">
+            <div class="flex gap-2">
+                <div v-if="supermarket"><SupermarketBadge :supermarketName="supermarket.name"/></div>
+                    <HistoricalMinimumBadge v-if="isHistoricalMinimum"/>
+            </div>
+            <div class="line-clamp-2 font-bold">{{name}}</div>
+            <div class="truncate flex">
+                <div class="font-bold text-sm">{{formatEs(packagePrice)}}€ </div> <div class="self-center ml-1"> · {{formatEs(referencePrice)}}  €/{{quantityUnit}} </div>
+            </div>
+        </div>
+        <div class="shrink-0 self-center flex-col">
+             <PrettyStat :num="statValue" :metric="statMetric" :isChanges="product.statType === TREND_STAT_TYPE.CHANGES"/>
+            <div
+            v-if="product.statType && product.statType !== TREND_STAT_TYPE.CHANGES"
+            class="text-ink-muted text-center"
+            >
+              <PrettyDiff :num="altValue"  :metric="getAltMetric()" :quantityUnit="quantityUnit"/>
+            </div>
         </div>
     </div>
-    <div class="shrink-0 self-center flex-col">
-         <PrettyStat :num="statValue" :metric="statMetric" :isChanges="product.statType === TREND_STAT_TYPE.CHANGES"/>
-        <div
-        v-if="product.statType && product.statType !== TREND_STAT_TYPE.CHANGES"
-        class="text-ink-muted text-center"
-        >
-          <PrettyDiff :num="altValue"  :metric="getAltMetric()" :quantityUnit="quantityUnit"/>
-        </div>
-    </div>
-</div>
+</RouterLink>
 </template>
 
 <script setup lang="ts">

@@ -3,7 +3,7 @@
 <img
     v-if="!imageFailed"
     :src="url"
-    class="aspect-square w-full object-contain"
+    class="aspect-square w-full object-contain rounded-md"
     @error="imageFailed = true"
 />
   <div

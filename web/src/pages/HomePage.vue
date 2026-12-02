@@ -56,8 +56,9 @@ import SearchIcon from "../assets/SearchIcon.svg"
 import ProductCard from "../components/ProductCard.vue"
 import ProductCardContent from "../components/ProductCardContent.vue"
 import { computed, ref } from 'vue'
-const emit = defineEmits(['search'])
+import { useRouter } from 'vue-router'
 const query = ref('')
+const router = useRouter()
 import { useHome } from "../api/useHome"
 import ButtonGroup from "../components/ButtonGroup.vue"
 import { TREND_TAB_OPTIONS } from '../enums/trends'
@@ -78,7 +79,7 @@ const selectedTrendProducts = computed(
 )
 
 function handleSearchProduct() {
-  emit('search', query.value.trim())
+  router.push({ path: '/productos', query: { q: query.value.trim() } })
 }
 
 </script>
