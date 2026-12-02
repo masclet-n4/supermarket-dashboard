@@ -1,7 +1,7 @@
 <template>
 <div>
 <img
-    v-if="!imageFailed"
+    v-if="url && !imageFailed"
     :src="url"
     class="aspect-square w-full object-contain rounded-md"
     @error="imageFailed = true"
@@ -19,7 +19,7 @@
 import { ref } from 'vue'
 
 const { url } = defineProps < {
-  url: string
+  url?: string | null
 }>()
 
 const imageFailed = ref(false)
