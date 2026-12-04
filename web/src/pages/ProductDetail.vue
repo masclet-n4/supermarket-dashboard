@@ -50,7 +50,7 @@
             <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
                 <div class="text-secondary text-small">Cambio de precio (€/{{product.quantityUnit}})</div>
                 <div class="text-h2 font-semibold">
-                    <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMean" metric="absolute" :quantityUnit="product.quantityUnit"/>
+                    <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMean" metric="absolute" :quantityUnit="product.quantityUnit ?? ''"/>
                 </div>
             </div>
             <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
@@ -82,13 +82,12 @@
     <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
         <details>
           <summary class="font-semibold cursor-pointer">Información nutricional</summary>
-            <div v-if="product.nutrition">{{product.nutrition}}</div>
-            <div v-else>Proximamente :)</div>
+            <div>Proximamente :)</div>
         </details>
     </div>
 
     <div class="border-line border bg-surface rounded-lg flex gap-2 p-3 justify-center">
-        <a class="text-h2 font-bold" :href="product.sourceUrl"> Ver en {{product.supermarket?.name}}</a>
+        <a class="text-h2 font-bold" :href="product.sourceUrl ?? undefined"> Ver en {{product.supermarket?.name}}</a>
         <img :src="BrowseIcon"/>
     </div>
 
@@ -116,15 +115,14 @@ use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComp
 
 const { id } = defineProps<{ id: string }>()
 
-const periods = ["30 d", "90 d", "1 año", "Todo"]
-const selectedPeriod = ref("30 d")
-
 const PERIOD_STATS_MAP = {
   '30 d': 'd30',
   '90 d': 'd90',
-  '1 año': 'd365',
+  '1 año': 'd356',
   'Todo': 'all',
-}
+} as const
+const periods = Object.keys(PERIOD_STATS_MAP) as (keyof typeof PERIOD_STATS_MAP)[]
+const selectedPeriod = ref<keyof typeof PERIOD_STATS_MAP>("30 d")
 
 const { product, stats, getProductDetails } = useDetails()
 

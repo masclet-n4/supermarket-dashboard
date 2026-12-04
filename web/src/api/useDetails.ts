@@ -15,6 +15,10 @@ export type ProductDetail = {
   brand: string | null
   supermarket: { slug: string; name: string } | null
   imageUrl: string | null
+  sourceUrl: string | null
+  origin: string | null
+  ingredients: string | null
+  allergens: string | null
   ean: string | null
   quantity: number | null
   quantityUnit: string | null
