@@ -7,7 +7,7 @@
                <SupermarketBadge :supermarketName="product.supermarket?.name ?? ''"/>
            </div>
            <div class="text-small text-secondary">
-               {{product.brand}}
+               {{product.brand}} · {{product.origin}}
            </div>
            <div class="font-semibold text-lg">
                {{product.name}}
@@ -26,7 +26,7 @@
             <div>Histórico (€/{{product.quantityUnit}})</div>
             <div class="text-secondary"> {{historic.length}} registros</div>
         </div>
-        <div class="relative flex w-4/6 rounded-md bg-gray-100 ">
+        <div class="relative flex w-5/6 rounded-md bg-gray-100 ">
             <ButtonGroup
                  :currentOption="selectedPeriod"
                  :optionsList="periods"
@@ -36,6 +36,60 @@
         <div class="h-64 w-full">
             <VChart :option="option" autoresize  />
         </div>
+    </div>
+
+    <div class="flex flex-col">
+        <div class="grid grid-cols-2 gap-2">
+            <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+                <div class="text-secondary text-small">Cambio de precio (%)</div>
+
+                <div class="text-h2 font-semibold">
+                    <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMeanPercent" metric="percent"/>
+                </div>
+            </div>
+            <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+                <div class="text-secondary text-small">Cambio de precio (€/{{product.quantityUnit}})</div>
+                <div class="text-h2 font-semibold">
+                    <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMean" metric="absolute" :quantityUnit="product.quantityUnit"/>
+                </div>
+            </div>
+            <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+                <div class="text-secondary text-small">Num de cambios</div>
+                <div class="text-h2 font-semibold">
+                  <PrettyStat withoutBg :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.numChanges" :isChanges="true"/>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+        <details>
+          <summary class="font-semibold cursor-pointer">Alérgenos</summary>
+          <div v-if="product.allergens" v-html="product.allergens"></div>
+          <div v-else>No hay informacion sobre los Alérgenos</div>
+
+        </details>
+    </div>
+
+    <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+        <details>
+          <summary class="font-semibold cursor-pointer">Ingredientes</summary>
+              <div v-if="product.ingredients" v-html="product.ingredients"></div>
+              <div v-else>No hay informacion sobre Ingredientes</div>
+        </details>
+    </div>
+
+    <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+        <details>
+          <summary class="font-semibold cursor-pointer">Información nutricional</summary>
+            <div v-if="product.nutrition">{{product.nutrition}}</div>
+            <div v-else>Proximamente :)</div>
+        </details>
+    </div>
+
+    <div class="border-line border bg-surface rounded-lg flex gap-2 p-3 justify-center">
+        <a class="text-h2 font-bold" :href="product.sourceUrl"> Ver en {{product.supermarket?.name}}</a>
+        <img :src="BrowseIcon"/>
     </div>
 
 </div>
@@ -51,15 +105,26 @@ import SupermarketBadge from '../components/SupermarketBadge.vue';
 import { use } from 'echarts/core'
 import { LineChart } from 'echarts/charts'
 import { CanvasRenderer } from 'echarts/renderers'
-import { GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent } from 'echarts/components'
+import { GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent,LegendComponent } from 'echarts/components'
 import VChart from 'vue-echarts'
 import ButtonGroup from '../components/ButtonGroup.vue';
-use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent, CanvasRenderer])
+import PrettyStat from '../components/PrettyStat.vue';
+import BrowseIcon from "../assets/BrowseIcon.svg"
+
+
+use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent,LegendComponent, CanvasRenderer])
 
 const { id } = defineProps<{ id: string }>()
 
 const periods = ["30 d", "90 d", "1 año", "Todo"]
 const selectedPeriod = ref("30 d")
+
+const PERIOD_STATS_MAP = {
+  '30 d': 'd30',
+  '90 d': 'd90',
+  '1 año': 'd365',
+  'Todo': 'all',
+}
 
 const { product, stats, getProductDetails } = useDetails()
 
@@ -69,23 +134,36 @@ function handlePeriodChange(index: number) {
   selectedPeriod.value = periods[index]
   void getProductHistoric(id, selectedPeriod.value)
 }
+
 const baseOption = ref({
-  color: ['#2563eb'],                       // color de la línea
-  grid: { left: 48, right: 16, top: 24, bottom: 32 },
+  color: ['#2563eb'],
+  legend: {
+    data: ['Precio referencia', 'Precio medio', 'Máximo', 'Mínimo'],
+    itemStyle: { opacity: 0 },      // oculta solo el punto
+    textStyle: { color: '#6b7280' },
+    bottom: 0, left: 'center'
+  },  // color de la línea
+  grid: { left: 48, right: 16, top: 24, bottom: 80 },
   tooltip: {
     trigger: 'axis',
   extraCssText: 'background: #1f2937; color: #f9fafb; border-radius: 10px; padding: 8px 12px; box-shadow: 0 4px 12px rgba(0,0,0,.15);',
-    formatter: (params: any[]) => {
-      const p = params[0]
-      const fecha = new Date(p.axisValue).toLocaleDateString('es-ES', {
-        day: '2-digit', month: 'short', year: 'numeric',
-      })
-      const precio = Number(p.value[1]).toFixed(2).replace('.', ',')
-      return `<div class="text-accent-subtle flex flex-col gap-1">
-        <div>${fecha}</div>
-        <div class="font-semibold">${precio} €/${product.value.quantityUnit}</div>
-      </div>`
-    },
+  formatter: (params: any[]) => {
+    const p = params[0]
+    const fecha = new Date(p.axisValue).toLocaleDateString('es-ES', {
+      day: '2-digit', month: 'short', year: 'numeric',
+    })
+    const precio = Number(p.value[1]).toFixed(2).replace('.', ',')
+    const valores = historic.value.map(h => h.referencePrice).filter((v): v is number => v != null)
+    const f = (n: number) => n.toFixed(2).replace('.', ',')
+    const media = meanPrice.value
+    return `<div class="text-accent-subtle flex flex-col gap-1">
+      <div>${fecha}</div>
+      <div class="font-semibold text-h2">${precio} €/${product.value.quantityUnit}</div>
+      <div>Máx ${f(Math.max(...valores))} €/${product.value.quantityUnit}</div>
+      ${media != null ? `<div>Media ${f(media)} €/${product.value.quantityUnit}</div>` : ''}
+      <div>Mín ${f(Math.min(...valores))} €/${product.value.quantityUnit}</div>
+    </div>`
+  },
   },
   xAxis: {
     type: 'time',
@@ -108,20 +186,38 @@ const baseOption = ref({
   series: [],
 })
 const meanPrice = computed(() => {
-  console.log("comput", stats.value?.all?.meanReferencePrice)
+
   return stats.value?.all?.meanReferencePrice ?? null
 })
 const option = computed(() => {
+
   return {
     ...baseOption.value,
     series: [{
-      markLine: meanPrice.value == null ? undefined : {
-          symbol: 'none',
-          silent: true,
-          lineStyle: { color: '#ef4444', type: 'dashed', width: 1.5 },
-          label: { formatter: 'Media {c} €', position: 'insideEndTop', color: '#ef4444' },
-          data: [{ yAxis: meanPrice.value }],
-        },
+      name: 'Precio referencia',
+      animationDuration: 500,           // carga inicial (por defecto 1000 ms en line)
+      animationEasing: 'cubicOut',
+      animationDurationUpdate: 200,     // al cambiar de periodo (por defecto 300 ms)
+      animationEasingUpdate: 'cubicInOut',
+      markLine: {
+        symbol: 'none',
+        silent: true,
+        label: { show: false },
+        data: [
+          ...(meanPrice.value == null ? [] : [{
+            name: 'Media', yAxis: meanPrice.value,
+            lineStyle: { color: 'grey', type: 'dashed', width: 1.5 },
+          }]),
+          {
+            name: 'Máximo', type: 'max',
+            lineStyle: { color: 'green', type: 'dashed', width: 1.5 },
+          },
+          {
+            name: 'Mínimo', type: 'min',
+            lineStyle: { color: 'green', type: 'dashed', width: 1.5 },
+          },
+        ],
+      },
       type: 'line',
       smooth: true,
       symbol: 'none',                 // sin puntos
@@ -130,7 +226,35 @@ const option = computed(() => {
       lineStyle: { width: 2 },
       areaStyle: { opacity: 0.1 },
       data: historic.value.map((p) => { return [p.date, p.referencePrice] })
-    }]
+    },
+      {
+        name: 'Precio medio',
+        type: 'line',
+        data: [],                                   // sin datos, solo existe para la leyenda
+        symbol: 'none',
+        emphasis: { disabled: true },
+        lineStyle: { color: 'gray', type: 'dashed', width: 1.5 },
+        silent: true,
+      },
+      {
+        name: 'Máximo',
+        type: 'line',
+        data: [],                                   // sin datos, solo existe para la leyenda
+        symbol: 'none',
+        emphasis: { disabled: true },
+        lineStyle: { color: 'red', type: 'dashed', width: 1.5 },
+        silent: true,
+      },
+      {
+        name: 'Mínimo',
+        type: 'line',
+        data: [],                                   // sin datos, solo existe para la leyenda
+        symbol: 'none',
+        emphasis: { disabled: true },
+        lineStyle: { color: 'green', type: 'dashed', width: 1.5 },
+        silent: true,
+      },
+]
   }
 })
 

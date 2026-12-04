@@ -15,7 +15,7 @@
             </div>
         </div>
         <div class="shrink-0 self-center flex-col">
-             <PrettyStat :num="statValue" :metric="statMetric" :isChanges="product.statType === TREND_STAT_TYPE.CHANGES"/>
+             <PrettyStat :num="statValue" :metric="statMetric" :isChanges="product.statType === TREND_STAT_TYPE.CHANGES" :quantityUnit="product.quantityUnit"/>
             <div
             v-if="product.statType && product.statType !== TREND_STAT_TYPE.CHANGES"
             class="text-ink-muted text-center"
