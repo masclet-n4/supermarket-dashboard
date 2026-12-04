@@ -28,6 +28,25 @@
     <div class="flex flex-col gap-2">
         <ProductCard v-for="product in products" :product="product" :key="product.id"/>
     </div>
+    <nav v-if="pagination.totalPages > 1" aria-label="Paginación de productos" class="flex items-center justify-center gap-2 pt-2">
+        <button
+          type="button"
+          aria-label="Página anterior"
+          class="h-[42px] w-12 rounded-md border border-line bg-white text-ink transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+          :disabled="pagination.page <= 1"
+          @click="goToPage(pagination.page - 1)"
+        >←</button>
+        <span class="min-w-24 px-2 text-center text-small text-secondary" aria-live="polite">
+          Página {{ pagination.page }} de {{ pagination.totalPages }}
+        </span>
+        <button
+          type="button"
+          aria-label="Página siguiente"
+          class="h-[42px] w-12 rounded-md border border-line bg-white text-ink transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+          :disabled="pagination.page >= pagination.totalPages"
+          @click="goToPage(pagination.page + 1)"
+        >→</button>
+    </nav>
 </div>
 </template>
 
@@ -44,15 +63,21 @@ const name = ref<string>(String(route.query.q ?? ""))
 const sort = ref<ProductsFilters['sort']>(PRODUCTS_SORT[0])
 const debounceId = ref<ReturnType<typeof setTimeout> | null>(null)
 
-const { getProducts, products, filters } = useProducts({ q: name.value })
+const { getProducts, products, filters, pagination } = useProducts({ q: name.value })
 
 watch(() => route.query.q, (q) => {
   name.value = String(q ?? "")
-  void getProducts({ ...filters.value, q: name.value })
+  void getProducts({ ...filters.value, q: name.value, page: 1 })
 })
 
 function handleFiltersChange(newFilters: ProductsFilters) {
-  void getProducts(newFilters)
+  void getProducts({ ...newFilters, page: 1 })
+}
+
+function goToPage(page: number) {
+  if (page >= 1 && page <= pagination.value.totalPages && page !== pagination.value.page) {
+    void getProducts({ ...filters.value, page })
+  }
 }
 
 function debounce(callback: Function) {

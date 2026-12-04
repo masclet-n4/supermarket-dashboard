@@ -14,10 +14,11 @@ import {
 export function useTrends() {
   const filters = ref<TrendFilters>({ ...DEFAULT_TREND_FILTERS })
   const trendList = ref<{ id: string }[]>([])
+  const pagination = ref({ page: 1, totalPages: 1 })
   const loading = ref(false)
   const error = ref(false)
 
-  async function getTrendsData(nextFilters = filters.value, selectedTab: TrendTab = DEFAULT_TREND_TAB) {
+  async function getTrendsData(nextFilters = filters.value, selectedTab: TrendTab = DEFAULT_TREND_TAB, page = 1) {
     filters.value = nextFilters
     loading.value = true
     error.value = false
@@ -28,7 +29,7 @@ export function useTrends() {
         period: TREND_PERIODS[nextFilters.period],
         sortName,
         sortDirection,
-        page: '1',
+        page: String(page),
       })
       const metric = sortName === TREND_SORT_NAME.PRICE_MOVEMENT ? TREND_METRICS[nextFilters.metric] : null
       const supermarket = TREND_SUPERMARKETS[nextFilters.supermarket]
@@ -41,6 +42,7 @@ export function useTrends() {
 
       const data = await response.json()
       trendList.value = data.items
+      pagination.value = { page: data.page, totalPages: data.totalPages }
     } catch (err) {
       console.error(err)
       error.value = true
@@ -51,5 +53,5 @@ export function useTrends() {
 
   void getTrendsData()
 
-  return { filters, trendList, loading, error, getTrendsData }
+  return { filters, trendList, loading, error, pagination, getTrendsData }
 }

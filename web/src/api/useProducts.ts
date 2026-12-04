@@ -7,6 +7,7 @@ export function useProducts(initial: Partial<ProductsFilters> = {}) {
   const filters = ref<ProductsFilters>({...DEFAULT_FILTER, ...initial})
   const loading = ref(false)
   const error = ref(false)
+  const pagination = ref({ page: 1, totalPages: 1 })
 
   async function getProducts(newFilters = filters.value) {
     filters.value = newFilters
@@ -28,6 +29,10 @@ export function useProducts(initial: Partial<ProductsFilters> = {}) {
 
       const data = await response.json()
       products.value = data.items
+      pagination.value = {
+        page: data.page,
+        totalPages: data.totalPages
+      }
     } catch (err) {
       console.error(err)
       error.value = true
@@ -38,5 +43,5 @@ export function useProducts(initial: Partial<ProductsFilters> = {}) {
 
   void getProducts()
 
-  return { filters, products, loading, error, getProducts }
+  return { filters, products, loading, error, getProducts, pagination }
 }

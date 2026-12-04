@@ -7,7 +7,7 @@ import ProductCard from '../components/ProductCard.vue';
 import FilterIcon from '../assets/FilterIcon.svg'
 import { DEFAULT_TREND_TAB, TREND_TAB_OPTIONS, type TrendFilters, type TrendTab } from '../enums/trends';
 
-const {filters, trendList, getTrendsData} = useTrends()
+const {filters, trendList, pagination, getTrendsData} = useTrends()
 const selectedTab = ref<TrendTab>(DEFAULT_TREND_TAB)
 const showFilterModal = ref(false)
 
@@ -18,6 +18,12 @@ function handleTabChange(index: number) {
 
 function handleFiltersChange(newFilters: TrendFilters) {
   void getTrendsData(newFilters, selectedTab.value)
+}
+
+function goToPage(page: number) {
+  if (page >= 1 && page <= pagination.value.totalPages && page !== pagination.value.page) {
+    void getTrendsData(filters.value, selectedTab.value, page)
+  }
 }
 </script>
 
@@ -47,6 +53,25 @@ function handleFiltersChange(newFilters: TrendFilters) {
         <div class="flex flex-col gap-2">
             <ProductCard v-for="(product, i) in trendList" :key='`${product.id}-${i}`' :product="product"/>
         </div>
+        <nav v-if="pagination.totalPages > 1" aria-label="Paginación de tendencias" class="flex items-center justify-center gap-2 pt-2">
+            <button
+              type="button"
+              aria-label="Página anterior"
+              class="h-[42px] w-12 rounded-md border border-line bg-white text-ink transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              :disabled="pagination.page <= 1"
+              @click="goToPage(pagination.page - 1)"
+            >←</button>
+            <span class="min-w-24 px-2 text-center text-small text-secondary" aria-live="polite">
+              Página {{ pagination.page }} de {{ pagination.totalPages }}
+            </span>
+            <button
+              type="button"
+              aria-label="Página siguiente"
+              class="h-[42px] w-12 rounded-md border border-line bg-white text-ink transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              :disabled="pagination.page >= pagination.totalPages"
+              @click="goToPage(pagination.page + 1)"
+            >→</button>
+        </nav>
     </div>
     <FilterModal
       :open="showFilterModal"

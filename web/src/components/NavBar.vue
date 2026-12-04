@@ -6,7 +6,7 @@
     </div>
 </div>
 <div class="fixed inset-x-0 bottom-0 z-50 flex w-full items-center border-t border-line bg-surface p-3 md:static md:border-t-0 md:border-b md:p-4">
-    <div class="md:flex gap-4 w-1/5 md:w-2/5 items-center font-semibold hidden">
+    <div class=" md:flex gap-4 w-1/5 md:w-2/5 items-center font-semibold hidden">
         <img :src="logo" alt="Logo" />
         <div class="hidden md:flex">Supermarket Tracker</div>
     </div>
@@ -14,7 +14,7 @@
     <nav class="relative grid w-full grid-cols-3 items-center">
         <div
           aria-hidden="true"
-          class="absolute inset-y-0 left-0 flex w-1/3 transition-transform duration-300"
+          :class="` ${current === -1 ? 'hidden' : ''} absolute inset-y-0 left-0 flex w-1/3 transition-transform duration-300`"
           :style="{ transform: `translateX(${current * 100}%)` }"
         >
           <div class="m-1 flex-1 rounded bg-accent-subtle"></div>
