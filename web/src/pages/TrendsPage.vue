@@ -4,10 +4,11 @@ import {ref} from 'vue'
 import FilterModal from '../components/FilterModal.vue';
 import { useTrends } from '../api/useTrends';
 import ProductCard from '../components/ProductCard.vue';
+import ProductCardSkeleton from '../components/ProductCardSkeleton.vue';
 import FilterIcon from '../assets/FilterIcon.svg'
 import { DEFAULT_TREND_TAB, TREND_TAB_OPTIONS, type TrendFilters, type TrendTab } from '../enums/trends';
 
-const {filters, trendList, pagination, getTrendsData} = useTrends()
+const {filters, trendList, pagination, getTrendsData, loading} = useTrends()
 const selectedTab = ref<TrendTab>(DEFAULT_TREND_TAB)
 const showFilterModal = ref(false)
 
@@ -50,8 +51,11 @@ function goToPage(page: number) {
                 </div>
             </botton>
         </div>
-        <div class="flex flex-col gap-2">
-            <ProductCard v-for="(product, i) in trendList" :key='`${product.id}-${i}`' :product="product"/>
+        <div class="flex flex-col gap-2" :aria-busy="loading">
+            <template v-if="loading && trendList.length === 0">
+                <ProductCardSkeleton v-for="n in 6" :key="n" />
+            </template>
+            <ProductCard v-else v-for="(product, i) in trendList" :key='`${product.id}-${i}`' :product="product"/>
         </div>
         <nav v-if="pagination.totalPages > 1" aria-label="Paginación de tendencias" class="flex items-center justify-center gap-2 pt-2">
             <button

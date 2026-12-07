@@ -26,8 +26,18 @@
            <p v-if="homeProducts.error.value" class="text-down">No se pudieron cargar los datos.</p>
            <div class=" p-4 rounded-lg border border-line bg-surface flex flex-col gap-3">
                <strong>En su mínimo histórico hoy</strong>
-               <div class="flex flex-col gap-4">
-                   <ProductCardContent v-for="product in homeProducts.historicalMinimumsProducts.value" :product="product"/>
+               <div class="flex flex-col gap-4" :aria-busy="homeProducts.loading.value">
+                   <div v-if="homeProducts.loading.value" class="space-y-4" aria-hidden="true">
+                       <div v-for="n in 3" :key="n" class="animate-pulse motion-reduce:animate-none flex items-center gap-3">
+                           <div class="size-16 shrink-0 rounded-md bg-skeleton"></div>
+                           <div class="flex-1 space-y-2">
+                               <div class="h-3 w-1/3 rounded bg-skeleton"></div>
+                               <div class="h-4 w-4/5 rounded bg-skeleton"></div>
+                               <div class="h-3 w-1/2 rounded bg-skeleton"></div>
+                           </div>
+                       </div>
+                   </div>
+                   <ProductCardContent v-else v-for="product in homeProducts.historicalMinimumsProducts.value" :key="product.id" :product="product"/>
                </div>
            </div>
     <div>
@@ -41,8 +51,11 @@
                 />
                </div>
 
-               <div class="bg-accent-subtle rounded-lg flex flex-col gap-2 p-2">
-                 <ProductCard
+               <div class="bg-accent-subtle rounded-lg flex flex-col gap-2 p-2" :aria-busy="homeProducts.loading.value">
+                 <template v-if="homeProducts.loading.value">
+                   <ProductCardSkeleton v-for="n in 3" :key="n" />
+                 </template>
+                 <ProductCard v-else
                  v-for="product in selectedTrendProducts" :key='`${product.id}-${selectedTab}`'
                  :product="product"/>
                </div>
@@ -55,6 +68,7 @@
 import SearchIcon from "../assets/SearchIcon.svg"
 import ProductCard from "../components/ProductCard.vue"
 import ProductCardContent from "../components/ProductCardContent.vue"
+import ProductCardSkeleton from "../components/ProductCardSkeleton.vue"
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 const query = ref('')

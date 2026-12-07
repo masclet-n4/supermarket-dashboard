@@ -25,8 +25,11 @@
             </select>
         </div>
     </div>
-    <div class="flex flex-col gap-2">
-        <ProductCard v-for="product in products" :product="product" :key="product.id"/>
+    <div class="flex flex-col gap-2" :aria-busy="loading">
+        <template v-if="loading && products.length === 0">
+            <ProductCardSkeleton v-for="n in 6" :key="n" />
+        </template>
+        <ProductCard v-else v-for="product in products" :product="product" :key="product.id"/>
     </div>
     <nav v-if="pagination.totalPages > 1" aria-label="Paginación de productos" class="flex items-center justify-center gap-2 pt-2">
         <button
@@ -55,6 +58,7 @@ import { ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SearchIcon from "../assets/SearchIcon.svg"
 import ProductCard from "../components/ProductCard.vue";
+import ProductCardSkeleton from "../components/ProductCardSkeleton.vue";
 import { useProducts } from "../api/useProducts";
 import { PRODUCTS_SORT, type ProductsFilters } from "../enums/products";
 
@@ -63,7 +67,7 @@ const name = ref<string>(String(route.query.q ?? ""))
 const sort = ref<ProductsFilters['sort']>(PRODUCTS_SORT[0])
 const debounceId = ref<ReturnType<typeof setTimeout> | null>(null)
 
-const { getProducts, products, filters, pagination } = useProducts({ q: name.value })
+const { getProducts, products, filters, pagination, loading } = useProducts({ q: name.value })
 
 watch(() => route.query.q, (q) => {
   name.value = String(q ?? "")

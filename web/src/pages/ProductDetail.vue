@@ -1,5 +1,25 @@
 <template>
-<div v-if="id" :key="product.id" class="flex flex-col gap-3 p-2">
+<div v-if="id && detailsLoading" class="flex animate-pulse motion-reduce:animate-none flex-col gap-4 p-2" aria-busy="true" aria-label="Cargando producto">
+    <div class="flex gap-3">
+        <div class="aspect-square w-1/3 shrink-0 rounded-lg bg-skeleton"></div>
+        <div class="flex flex-1 flex-col justify-center gap-3">
+            <div class="h-4 w-1/3 rounded bg-skeleton"></div>
+            <div class="h-3 w-1/2 rounded bg-skeleton"></div>
+            <div class="h-5 w-4/5 rounded bg-skeleton"></div>
+        </div>
+    </div>
+    <div class="h-3 w-1/2 rounded bg-skeleton"></div>
+    <div class="h-8 w-1/3 rounded bg-skeleton"></div>
+    <div class="rounded-lg border border-line bg-surface p-4">
+        <div class="mb-4 h-4 w-1/3 rounded bg-skeleton"></div>
+        <div class="h-64 rounded-md bg-skeleton"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-2">
+        <div v-for="n in 3" :key="n" class="h-24 rounded-lg border border-line bg-skeleton"></div>
+    </div>
+</div>
+<p v-else-if="id && detailsError" role="alert" class="p-2 text-down">No se pudo cargar el producto.</p>
+<div v-else-if="id && product.name" :key="product.id" class="flex flex-col gap-3 p-2">
     <div class="flex gap-2">
         <ProductImage class="w-1/3 shrink-0"  :url="product.imageUrl"/>
         <div class="flex flex-col gap-1">
@@ -33,8 +53,10 @@
                  @onChangeOption="handlePeriodChange"
             />
         </div>
-        <div class="h-64 w-full">
-            <VChart :option="option" autoresize  />
+        <div class="h-64 w-full" :aria-busy="historicLoading && historic.length === 0">
+            <div v-if="historicLoading && historic.length === 0" class="h-full animate-pulse motion-reduce:animate-none rounded-md bg-skeleton" aria-hidden="true"></div>
+            <p v-else-if="historicError && historic.length === 0" role="alert" class="pt-4 text-small text-down">No se pudo cargar el histórico.</p>
+            <VChart v-else :option="option" autoresize />
         </div>
     </div>
 
@@ -124,9 +146,9 @@ const PERIOD_STATS_MAP = {
 const periods = Object.keys(PERIOD_STATS_MAP) as (keyof typeof PERIOD_STATS_MAP)[]
 const selectedPeriod = ref<keyof typeof PERIOD_STATS_MAP>("30 d")
 
-const { product, stats, getProductDetails } = useDetails()
+const { product, stats, loading: detailsLoading, error: detailsError, getProductDetails } = useDetails()
 
-const { historic, getProductHistoric } = useHistoric()
+const { historic, loading: historicLoading, error: historicError, getProductHistoric } = useHistoric()
 
 function handlePeriodChange(index: number) {
   selectedPeriod.value = periods[index]
