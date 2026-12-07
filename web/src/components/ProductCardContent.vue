@@ -1,6 +1,6 @@
 <template>
 <RouterLink :to="`/producto/${product.id}`">
-    <div class="flex w-full items-center gap-2 text-[11px]">
+    <div class="flex w-full items-center gap-3 text-over">
         <div class="w-1/5 shrink-0 self-center">
             <ProductImage :url="imageUrl"/>
         </div>
@@ -9,16 +9,16 @@
                 <div v-if="supermarket"><SupermarketBadge :supermarketName="supermarket.name"/></div>
                     <HistoricalMinimumBadge v-if="isHistoricalMinimum"/>
             </div>
-            <div class="line-clamp-2 font-bold">{{name}}</div>
+            <div class="line-clamp-2 text-small font-semibold leading-snug">{{name}}</div>
             <div class="truncate flex">
-                <div class="font-bold text-sm">{{formatEs(packagePrice)}}€ </div> <div class="self-center ml-1"> · {{formatEs(referencePrice)}}  €/{{quantityUnit}} </div>
+                <div class="text-h4 font-semibold num">{{formatEs(packagePrice)}} €</div> <div class="self-center ml-1"> · {{formatEs(referencePrice)}}  €/{{quantityUnit}} </div>
             </div>
         </div>
-        <div class="shrink-0 self-center flex-col">
+        <div class="flex shrink-0 flex-col items-end self-center">
              <PrettyStat :num="statValue" :metric="statMetric" :isChanges="product.statType === TREND_STAT_TYPE.CHANGES" :quantityUnit="product.quantityUnit"/>
             <div
             v-if="product.statType && product.statType !== TREND_STAT_TYPE.CHANGES"
-            class="text-ink-muted text-center"
+            class="text-right text-meta text-ink-muted"
             >
               <PrettyDiff :num="altValue"  :metric="getAltMetric()" :quantityUnit="quantityUnit"/>
             </div>

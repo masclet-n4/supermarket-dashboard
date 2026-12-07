@@ -31,26 +31,22 @@ function goToPage(page: number) {
 <template>
     <div class="p-2 flex flex-col gap-2">
         <div class="text-h1 font-bold">Tendencias</div>
-        <div class="relative flex w-4/6 rounded bg-gray-100">
+        <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
          <ButtonGroup
             :currentOption="selectedTab"
               :optionsList="TREND_TAB_OPTIONS"
               @onChangeOption="handleTabChange"
          />
         </div>
-        <div class="flex w-4/7">
-            <botton
-            class="border rounded border-line p-2 bg-white font-semibold"
-            name="filters"
-            id="filter-botton"
-            @click="showFilterModal = true"
-            >
-                <div class="flex gap-2">
-                    <div><img :src="FilterIcon"/></div>
-                    <div>{{filters.period}} · {{filters.metric}} · {{filters.supermarket}}</div>
-                </div>
-            </botton>
-        </div>
+        <button
+          type="button"
+          class="inline-flex min-h-11 w-full items-center gap-2 rounded-md border border-line bg-surface px-3 py-2 text-left text-small font-semibold text-ink transition hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          aria-label="Cambiar filtros de tendencias"
+          @click="showFilterModal = true"
+        >
+            <img :src="FilterIcon" alt="" class="size-4 shrink-0" />
+            <span class="truncate">{{filters.period}} · {{filters.metric}} · {{filters.supermarket}}</span>
+        </button>
         <div class="flex flex-col gap-2" :aria-busy="loading">
             <template v-if="loading && trendList.length === 0">
                 <ProductCardSkeleton v-for="n in 6" :key="n" />
@@ -61,17 +57,17 @@ function goToPage(page: number) {
             <button
               type="button"
               aria-label="Página anterior"
-              class="h-[42px] w-12 rounded-md border border-line bg-white text-ink transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              class="h-11 w-12 rounded-md border border-line bg-surface text-ink transition hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
               :disabled="pagination.page <= 1"
               @click="goToPage(pagination.page - 1)"
             >←</button>
-            <span class="min-w-24 px-2 text-center text-small text-secondary" aria-live="polite">
+            <span class="min-w-24 px-2 text-center text-small text-ink-muted" aria-live="polite">
               Página {{ pagination.page }} de {{ pagination.totalPages }}
             </span>
             <button
               type="button"
               aria-label="Página siguiente"
-              class="h-[42px] w-12 rounded-md border border-line bg-white text-ink transition hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              class="h-11 w-12 rounded-md border border-line bg-surface text-ink transition hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-40"
               :disabled="pagination.page >= pagination.totalPages"
               @click="goToPage(pagination.page + 1)"
             >→</button>

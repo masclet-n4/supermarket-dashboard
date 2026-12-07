@@ -3,22 +3,21 @@
     <div class="text-accent text-small">
         SEGUIMIENTO DIARIO DE PRECIOS
     </div>
-    <div class="text-2xl font-bold">
+    <div class="text-h2 font-bold leading-tight">
         ¿Está caro hoy? Compáralo con su histórico.
     </div>
     <div>
-        <div class="flex w-full items-center py-2 justify-between rounded-lg border-2 border-accent
-         px-4">
+        <div class="flex w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
              <img :src="SearchIcon" alt="" class="size-5 shrink-0" />
 
              <input
-               class="min-w-0 border-0 py-3 outline-none"
+               class="min-w-0 flex-1 border-0 bg-transparent px-2 py-3 outline-none placeholder:text-ink-muted focus:ring-0"
                type="search"
                placeholder="Aceite, huevos..."
                v-model="query"
              />
 
-             <button @click="handleSearchProduct" type="button" class=" bg-accent text-accent-subtle px-4 py-3 rounded-md">
+             <button @click="handleSearchProduct" type="button" class="min-h-11 shrink-0 rounded-md bg-accent px-4 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
                  Buscar
              </button>
            </div>
@@ -43,7 +42,7 @@
     <div>
            <div class="flex flex-col gap-4">
                <div class="font-bold text-h4">Últimos 30 días</div>
-               <div class="relative flex w-4/6 rounded bg-gray-100">
+               <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
                 <ButtonGroup
                      :currentOption="trendTabs[selectedTab]"
                      :optionsList="trendTabs"

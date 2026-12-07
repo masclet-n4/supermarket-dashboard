@@ -1,5 +1,5 @@
 <template>
-  <div class="animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-white p-4" aria-hidden="true">
+  <div class="animate-pulse motion-reduce:animate-none rounded-lg border border-line bg-surface p-4" aria-hidden="true">
     <div class="flex w-full items-center gap-2">
       <div class="w-1/5 shrink-0 self-center">
         <div class="aspect-square rounded-md bg-skeleton"></div>

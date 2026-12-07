@@ -26,27 +26,27 @@
            <div class="flex gap-2">
                <SupermarketBadge :supermarketName="product.supermarket?.name ?? ''"/>
            </div>
-           <div class="text-small text-secondary">
+           <div class="text-small text-ink-muted">
                {{product.brand}} · {{product.origin}}
            </div>
-           <div class="font-semibold text-lg">
+           <div class="text-price font-semibold leading-snug">
                {{product.name}}
            </div>
         </div>
     </div>
-    <div class="text-secondary text-small">
+    <div class="text-small text-ink-muted">
         {{product.quantity}} {{product.quantityUnit}} · EAN {{product.ean}}
     </div>
-    <div class="text-h1 font-semibold flex gap-3">
-        {{product.packagePrice}} €<div class="text-sm text-secondary self-baseline-last"> {{product.referencePrice}} €/{{product.quantityUnit}} </div>
+    <div class="num flex items-baseline gap-3 text-h1 font-semibold">
+        {{formatEs(product.packagePrice)}} €<div class="text-small font-normal text-ink-muted"> {{formatEs(product.referencePrice)}} €/{{product.quantityUnit}} </div>
     </div>
 
-    <div class="border-line border bg-surface rounded-lg p-4 flex flex-col gap-4">
-        <div class="flex justify-between">
-            <div>Histórico (€/{{product.quantityUnit}})</div>
-            <div class="text-secondary"> {{historic.length}} registros</div>
+    <div class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
+        <div class="flex items-center justify-between gap-2">
+            <div class="font-semibold text-h3">Histórico (€/{{product.quantityUnit}})</div>
+            <div class="shrink-0 text-meta text-ink-muted">{{historic.length}} registros</div>
         </div>
-        <div class="relative flex w-5/6 rounded-md bg-gray-100 ">
+        <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
             <ButtonGroup
                  :currentOption="selectedPeriod"
                  :optionsList="periods"
@@ -60,58 +60,55 @@
         </div>
     </div>
 
-    <div class="flex flex-col">
-        <div class="grid grid-cols-2 gap-2">
-            <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
-                <div class="text-secondary text-small">Cambio de precio (%)</div>
-
-                <div class="text-h2 font-semibold">
-                    <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMeanPercent" metric="percent"/>
-                </div>
+    <div class="grid grid-cols-2 gap-2">
+        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+            <div class="text-meta text-ink-muted">Cambio de precio (%)</div>
+            <div class="num text-price font-semibold">
+                <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMeanPercent" metric="percent"/>
             </div>
-            <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
-                <div class="text-secondary text-small">Cambio de precio (€/{{product.quantityUnit}})</div>
-                <div class="text-h2 font-semibold">
-                    <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMean" metric="absolute" :quantityUnit="product.quantityUnit ?? ''"/>
-                </div>
+        </div>
+        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+            <div class="text-meta text-ink-muted">Cambio de precio (€/{{product.quantityUnit}})</div>
+            <div class="num text-price font-semibold">
+                <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMean" metric="absolute" :quantityUnit="product.quantityUnit ?? ''"/>
             </div>
-            <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
-                <div class="text-secondary text-small">Num de cambios</div>
-                <div class="text-h2 font-semibold">
-                  <PrettyStat withoutBg :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.numChanges" :isChanges="true"/>
-                </div>
+        </div>
+        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3">
+            <div class="text-meta text-ink-muted">Cambios de precio</div>
+            <div class="num text-price font-semibold">
+              <PrettyStat withoutBg :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.numChanges" :isChanges="true"/>
             </div>
         </div>
     </div>
 
-    <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+    <div class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
         <details>
-          <summary class="font-semibold cursor-pointer">Alérgenos</summary>
-          <div v-if="product.allergens" v-html="product.allergens"></div>
-          <div v-else>No hay informacion sobre los Alérgenos</div>
+          <summary class="cursor-pointer font-semibold text-ink">Alérgenos</summary>
+          <div v-if="product.allergens" class="pt-3 text-small leading-relaxed text-ink-2" v-html="product.allergens"></div>
+          <div v-else class="pt-3 text-small text-ink-muted">No hay información sobre los alérgenos.</div>
 
         </details>
     </div>
 
-    <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+    <div class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
         <details>
-          <summary class="font-semibold cursor-pointer">Ingredientes</summary>
-              <div v-if="product.ingredients" v-html="product.ingredients"></div>
-              <div v-else>No hay informacion sobre Ingredientes</div>
+          <summary class="cursor-pointer font-semibold text-ink">Ingredientes</summary>
+              <div v-if="product.ingredients" class="pt-3 text-small leading-relaxed text-ink-2" v-html="product.ingredients"></div>
+              <div v-else class="pt-3 text-small text-ink-muted">No hay información sobre los ingredientes.</div>
         </details>
     </div>
 
-    <div class="border-line border bg-surface rounded-lg flex flex-col gap-2 p-3">
+    <div class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
         <details>
-          <summary class="font-semibold cursor-pointer">Información nutricional</summary>
-            <div>Proximamente :)</div>
+          <summary class="cursor-pointer font-semibold text-ink">Información nutricional</summary>
+            <div class="pt-3 text-small text-ink-muted">Próximamente.</div>
         </details>
     </div>
 
-    <div class="border-line border bg-surface rounded-lg flex gap-2 p-3 justify-center">
-        <a class="text-h2 font-bold" :href="product.sourceUrl ?? undefined"> Ver en {{product.supermarket?.name}}</a>
-        <img :src="BrowseIcon"/>
-    </div>
+    <a :href="product.sourceUrl ?? undefined" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-small font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+        Ver en {{product.supermarket?.name}}
+        <img :src="BrowseIcon" alt="" class="size-4" />
+    </a>
 
 </div>
 
@@ -131,6 +128,7 @@ import VChart from 'vue-echarts'
 import ButtonGroup from '../components/ButtonGroup.vue';
 import PrettyStat from '../components/PrettyStat.vue';
 import BrowseIcon from "../assets/BrowseIcon.svg"
+import { formatEs } from '../format'
 
 
 use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent,LegendComponent, CanvasRenderer])
@@ -178,7 +176,7 @@ const baseOption = ref({
     const media = meanPrice.value
     return `<div class="text-accent-subtle flex flex-col gap-1">
       <div>${fecha}</div>
-      <div class="font-semibold text-h2">${precio} €/${product.value.quantityUnit}</div>
+      <div class="font-semibold text-h3">${precio} €/${product.value.quantityUnit}</div>
       <div>Máx ${f(Math.max(...valores))} €/${product.value.quantityUnit}</div>
       ${media != null ? `<div>Media ${f(media)} €/${product.value.quantityUnit}</div>` : ''}
       <div>Mín ${f(Math.min(...valores))} €/${product.value.quantityUnit}</div>

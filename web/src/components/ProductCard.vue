@@ -1,5 +1,5 @@
 <template>
-<div class="border border-line rounded-lg p-4 bg-white">
+<div class="rounded-lg border border-line bg-surface p-4 transition-shadow hover:shadow-sm">
   <ProductCardContent :product="product" />
 </div>
 </template>

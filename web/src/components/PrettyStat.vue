@@ -35,10 +35,10 @@ const getSign = () => {
 }
 
 const getStyle = () => {
-  if(props.isChanges)  return `${props.withoutBg ? "" : "bg-gray"} `
+  if(props.isChanges)  return `${props.withoutBg ? "" : "bg-subtle text-ink-2"} `
   if(props.num != null && props.num < 0) return `${props.withoutBg ? "" : "bg-down-bg"} text-down`
   if (props.num != null && props.num > 0) return `${props.withoutBg ? "" : "bg-up-bg"} text-up`
- return `${props.withoutBg ? "" : "bg-gray"} `
+  return `${props.withoutBg ? "" : "bg-subtle text-ink-2"} `
 }
 
 
