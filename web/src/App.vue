@@ -1,6 +1,6 @@
 <template>
 <NavBar />
-  <main class="px-4 pt-12 pb-20 md:p-8">
+  <main class="mx-auto w-full max-w-7xl px-4 pt-16 pb-24 sm:px-6 md:px-8 md:pt-8 md:pb-10">
       <RouterView />
   </main>
 </template>

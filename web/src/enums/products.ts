@@ -1,4 +1,7 @@
 import { type SupermarketLabels } from "."
+
+export const PRODUCTS_PAGE_SIZE = 8
+export const PRODUCTS_DESKTOP_PAGE_SIZE = 12
 export const PRODUCTS_SORT_MAP = {
   "€/U: más barato": "referencePriceAsc",
   "Precio: más barato": "packagePriceAsc",

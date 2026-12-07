@@ -1,5 +1,5 @@
 <template>
-<div class="text-[11px] rounded-md p-1 bg-gray-100">
-    <div> Mínimo historico </div>
+<div class="rounded-md bg-down-bg px-2 py-1 text-over font-medium text-down">
+    <div>Mínimo histórico</div>
 </div>
 </template>

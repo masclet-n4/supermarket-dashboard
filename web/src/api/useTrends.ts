@@ -3,6 +3,8 @@ import {
   DEFAULT_TREND_FILTERS,
   DEFAULT_TREND_TAB,
   TREND_METRICS,
+  TREND_DESKTOP_PAGE_SIZE,
+  TREND_PAGE_SIZE,
   TREND_PERIODS,
   TREND_SORT_NAME,
   TREND_SUPERMARKETS,
@@ -17,6 +19,9 @@ export function useTrends() {
   const pagination = ref({ page: 1, totalPages: 1 })
   const loading = ref(false)
   const error = ref(false)
+  const perPage = window.matchMedia('(min-width: 1280px)').matches
+    ? TREND_DESKTOP_PAGE_SIZE
+    : TREND_PAGE_SIZE
 
   async function getTrendsData(nextFilters = filters.value, selectedTab: TrendTab = DEFAULT_TREND_TAB, page = 1) {
     filters.value = nextFilters
@@ -30,6 +35,7 @@ export function useTrends() {
         sortName,
         sortDirection,
         page: String(page),
+        perPage: String(perPage),
       })
       const metric = sortName === TREND_SORT_NAME.PRICE_MOVEMENT ? TREND_METRICS[nextFilters.metric] : null
       const supermarket = TREND_SUPERMARKETS[nextFilters.supermarket]
@@ -53,5 +59,5 @@ export function useTrends() {
 
   void getTrendsData()
 
-  return { filters, trendList, loading, error, pagination, getTrendsData }
+  return { filters, trendList, loading, error, pagination, perPage, getTrendsData }
 }

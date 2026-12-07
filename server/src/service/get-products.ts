@@ -7,7 +7,8 @@ export const getProducts = async (
   criteria: ProductSearchCriteria,
   productsRepository: ProductsRepository,
 ): Promise<ProductSearchResponse> => {
-  const searchResult = await productsRepository.search(criteria)
+  const perPage = criteria.perPage ?? PRODUCTS_PAGE_SIZE
+  const searchResult = await productsRepository.search({ ...criteria, perPage })
 
   return {
     items: searchResult.items.map(({
@@ -23,8 +24,8 @@ export const getProducts = async (
       ),
     })),
     page: criteria.page,
-    perPage: PRODUCTS_PAGE_SIZE,
+    perPage,
     totalItems: searchResult.totalItems,
-    totalPages: Math.ceil(searchResult.totalItems / PRODUCTS_PAGE_SIZE),
+    totalPages: Math.ceil(searchResult.totalItems / perPage),
   }
 }

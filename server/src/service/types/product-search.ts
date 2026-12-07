@@ -1,4 +1,5 @@
 export const PRODUCTS_PAGE_SIZE = 8
+export const PRODUCTS_MAX_PAGE_SIZE = 12
 
 export type ProductSort =
   | 'referencePriceAsc'
@@ -13,6 +14,7 @@ export type ProductSearchCriteria = {
   supermarket?: string
   sort: ProductSort
   page: number
+  perPage?: number
 }
 
 /** Datos agnósticos de persistencia que necesita el caso de uso. */
@@ -48,7 +50,7 @@ export type ProductCardDto = Omit<
 export type ProductSearchResponse = {
   items: ProductCardDto[]
   page: number
-  perPage: typeof PRODUCTS_PAGE_SIZE
+  perPage: number
   totalItems: number
   totalPages: number
 }

@@ -1,5 +1,5 @@
 <script setup>
-import {computed, ref} from 'vue'
+import { computed, ref, watch } from 'vue'
 import ButtonGroup from './ButtonGroup.vue';
 import {
   DEFAULT_TREND_FILTERS,
@@ -8,8 +8,9 @@ import {
   TREND_SUPERMARKET_OPTIONS,
 } from '../enums/trends'
 
-defineProps({
-  open: Boolean
+const props = defineProps({
+  open: Boolean,
+  filters: { type: Object, default: () => ({ ...DEFAULT_TREND_FILTERS }) },
 })
 
 
@@ -25,6 +26,14 @@ const supermarketOptions = TREND_SUPERMARKET_OPTIONS
 const selectedSupermarket = ref(DEFAULT_TREND_FILTERS.supermarket)
 
 const lastFilter = ref({ ...DEFAULT_TREND_FILTERS })
+
+watch(() => props.open, (open) => {
+  if (!open) return
+  selectedPeriod.value = props.filters.period
+  selectedMetric.value = props.filters.metric
+  selectedSupermarket.value = props.filters.supermarket
+  lastFilter.value = { ...props.filters }
+})
 
 const filterChanged = computed(() => {
   if (
@@ -64,7 +73,7 @@ const handleChangeFilters = () => {
     >
       <div
         v-if="open"
-        class="fixed inset-0 z-60 bg-gray-500/30"
+        class="fixed inset-0 z-60 bg-ink/30"
         @click.self="emit('close')"
       />
     </Transition>
@@ -79,18 +88,19 @@ const handleChangeFilters = () => {
     >
       <div
         v-if="open"
-        class="fixed inset-x-0 bottom-0 z-60 h-1/2 rounded-t-2xl bg-white p-4 shadow"
+        class="fixed inset-x-0 bottom-0 z-60 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl md:bottom-auto md:top-1/2 md:mx-auto md:w-full md:max-w-lg md:-translate-y-1/2 md:rounded-2xl md:shadow-2xl"
         role="dialog"
         aria-modal="true"
+        aria-labelledby="trend-filter-title"
       >
         <div class="flex flex-col gap-6">
-          <div class="flex justify-between text-black">
-            <div class="font-bold">Filtros</div>
-            <button type="button" @click="emit('close')">X</button>
+          <div class="flex items-center justify-between text-ink">
+            <h2 id="trend-filter-title" class="text-h3 font-semibold">Filtros</h2>
+            <button type="button" aria-label="Cerrar filtros" class="rounded-md p-2 text-ink-muted transition hover:bg-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent" @click="emit('close')">×</button>
           </div>
           <div class="flex flex-col gap-2">
-            <div class="text-gray-500 font-semibold">PERIODO</div>
-            <div class="relative flex w-3/5 rounded bg-gray-100">
+            <div class="text-meta font-semibold tracking-wide text-ink-muted">PERIODO</div>
+            <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
               <ButtonGroup
                 :currentOption="selectedPeriod"
                 :optionsList="periodOptions"
@@ -99,8 +109,8 @@ const handleChangeFilters = () => {
             </div>
           </div>
           <div class="flex flex-col gap-2">
-            <div class="text-gray-500 font-semibold">VARIACIÓN EN</div>
-            <div class="relative flex w-3/7 rounded bg-gray-100">
+            <div class="text-meta font-semibold tracking-wide text-ink-muted">VARIACIÓN EN</div>
+            <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
               <ButtonGroup
                 :currentOption="selectedMetric"
                 :optionsList="metricOptions"
@@ -109,8 +119,8 @@ const handleChangeFilters = () => {
             </div>
           </div>
           <div class="flex flex-col gap-2">
-            <div class="text-gray-500 font-semibold">TIENDA</div>
-            <div class="relative flex w-3/4 rounded bg-gray-100">
+            <div class="text-meta font-semibold tracking-wide text-ink-muted">TIENDA</div>
+            <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
               <ButtonGroup
                 :currentOption="selectedSupermarket"
                 :optionsList="supermarketOptions"
@@ -120,7 +130,7 @@ const handleChangeFilters = () => {
           </div>
           <div>
             <button
-              class="w-full rounded-md bg-accent p-4 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              class="min-h-11 w-full rounded-md bg-accent px-4 py-3 font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               @click="handleChangeFilters()"
               :disabled="!filterChanged"
             >

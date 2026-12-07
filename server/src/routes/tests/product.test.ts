@@ -52,6 +52,29 @@ test("rejects invalid product-list parameters with 400", async () => {
   expect(searchCalls).toBe(0)
 })
 
+test("accepts a bounded desktop page size and reports its pagination", async () => {
+  let receivedPerPage = 0
+  const routes = productRoutes(repository({
+    search: async (criteria) => {
+      receivedPerPage = criteria.perPage ?? 0
+      return { items: [], totalItems: 25 }
+    },
+  }))
+
+  const response = await routes["/api/products"].GET(
+    request("http://localhost/api/products?perPage=12"),
+  )
+  const body = await response.json()
+  const tooMany = await routes["/api/products"].GET(
+    request("http://localhost/api/products?perPage=13"),
+  )
+
+  expect(response.status).toBe(200)
+  expect(receivedPerPage).toBe(12)
+  expect(body).toMatchObject({ perPage: 12, totalPages: 3 })
+  expect(tooMany.status).toBe(400)
+})
+
 test("returns product details and stats without history", async () => {
   const record: ProductDetailsRecord = {
     product: {

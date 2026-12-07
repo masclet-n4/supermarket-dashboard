@@ -23,7 +23,7 @@ class PocketBaseProducts implements ProductsRepository {
   private statsCollection = pb.collection('products_stats')
 
   async search(criteria: ProductSearchCriteria): Promise<ProductSearchPage> {
-    const { q, supermarket, sort, page } = criteria
+    const { q, supermarket, sort, page, perPage = PRODUCTS_PAGE_SIZE } = criteria
     const filters: string[] = []
     const filterParams: Record<string, string> = {}
 
@@ -39,7 +39,7 @@ class PocketBaseProducts implements ProductsRepository {
     const filter = filters.length ? pb.filter(filters.join(' && '), filterParams) : ''
     const pbPage = await this.productsCollection.getList<PocketBaseProductRecord>(
       page,
-      PRODUCTS_PAGE_SIZE,
+      perPage,
       {
         filter,
         sort: MAPPED_SORT[sort],

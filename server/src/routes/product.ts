@@ -4,6 +4,7 @@ import { getProducts } from '../service/get-products'
 import type { ProductsRepository } from '../service/products-repository'
 import type { ProductHistoryPeriod } from '../service/types/product-history'
 import type { ProductStatsPeriod } from '../service/types/product-stats'
+import { PRODUCTS_MAX_PAGE_SIZE, PRODUCTS_PAGE_SIZE } from '../service/types/product-search'
 import type { ProductSearchCriteria, ProductSort } from '../service/types/product-search'
 import { getTrends } from '../service/get-trends'
 import {
@@ -88,6 +89,8 @@ const parseAndValidateSearchQuery = (req: BunRequest): ProductSearchCriteria | n
   const pageValue = params.get('page') ?? '1'
   const page = Number(pageValue)
   const q = (params.get('q') ?? '').trim()
+  const perPageValue = params.get('perPage') ?? String(PRODUCTS_PAGE_SIZE)
+  const perPage = Number(perPageValue)
   const sortValue = params.get('sort') ?? 'referencePriceAsc'
   const sort = productSorts.find((option) => option === sortValue)
   const supermarket = (params.get('supermarket') ?? '').trim()
@@ -95,13 +98,16 @@ const parseAndValidateSearchQuery = (req: BunRequest): ProductSearchCriteria | n
   if (
     !/^[1-9]\d*$/.test(pageValue) ||
     !Number.isSafeInteger(page) ||
+    !/^[1-9]\d*$/.test(perPageValue) ||
+    !Number.isSafeInteger(perPage) ||
+    perPage > PRODUCTS_MAX_PAGE_SIZE ||
     !sort ||
     q.length > 100
   ) {
     return null
   }
 
-  return { q, ...(supermarket ? { supermarket } : {}), sort, page }
+  return { q, ...(supermarket ? { supermarket } : {}), sort, page, perPage }
 }
 
 const validateHistoryPeriod = (req: BunRequest): ProductHistoryPeriod | null => {
