@@ -1,5 +1,5 @@
 <script setup>
-import {computed, ref} from 'vue'
+import { computed, ref, watch } from 'vue'
 import ButtonGroup from './ButtonGroup.vue';
 import {
   DEFAULT_TREND_FILTERS,
@@ -8,8 +8,9 @@ import {
   TREND_SUPERMARKET_OPTIONS,
 } from '../enums/trends'
 
-defineProps({
-  open: Boolean
+const props = defineProps({
+  open: Boolean,
+  filters: { type: Object, default: () => ({ ...DEFAULT_TREND_FILTERS }) },
 })
 
 
@@ -25,6 +26,14 @@ const supermarketOptions = TREND_SUPERMARKET_OPTIONS
 const selectedSupermarket = ref(DEFAULT_TREND_FILTERS.supermarket)
 
 const lastFilter = ref({ ...DEFAULT_TREND_FILTERS })
+
+watch(() => props.open, (open) => {
+  if (!open) return
+  selectedPeriod.value = props.filters.period
+  selectedMetric.value = props.filters.metric
+  selectedSupermarket.value = props.filters.supermarket
+  lastFilter.value = { ...props.filters }
+})
 
 const filterChanged = computed(() => {
   if (
@@ -79,7 +88,7 @@ const handleChangeFilters = () => {
     >
       <div
         v-if="open"
-        class="fixed inset-x-0 bottom-0 z-60 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl"
+        class="fixed inset-x-0 bottom-0 z-60 max-h-[85dvh] overflow-y-auto rounded-t-2xl bg-surface p-5 shadow-xl md:bottom-auto md:top-1/2 md:mx-auto md:w-full md:max-w-lg md:-translate-y-1/2 md:rounded-2xl md:shadow-2xl"
         role="dialog"
         aria-modal="true"
         aria-labelledby="trend-filter-title"

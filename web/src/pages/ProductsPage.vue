@@ -1,5 +1,5 @@
 <template>
-<div class="flex flex-col gap-4 p-2">
+<div class="flex flex-col gap-4 p-2 md:gap-6">
     <div class="font-bold text-h1">Productos</div>
     <div class="flex w-full items-center gap-2 rounded-lg border border-line bg-surface px-3 py-1.5 transition focus-within:border-accent focus-within:ring-2 focus-within:ring-accent/15">
          <img :src="SearchIcon" alt="" class="size-5 shrink-0" />
@@ -23,9 +23,9 @@
             </select>
         </div>
     </div>
-    <div class="flex flex-col gap-2" :aria-busy="loading">
+    <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3" :aria-busy="loading">
         <template v-if="loading && products.length === 0">
-            <ProductCardSkeleton v-for="n in 6" :key="n" />
+            <ProductCardSkeleton v-for="n in perPage" :key="n" />
         </template>
         <ProductCard v-else v-for="product in products" :product="product" :key="product.id"/>
     </div>
@@ -65,7 +65,7 @@ const name = ref<string>(String(route.query.q ?? ""))
 const sort = ref<ProductsFilters['sort']>(PRODUCTS_SORT[0])
 const debounceId = ref<ReturnType<typeof setTimeout> | null>(null)
 
-const { getProducts, products, filters, pagination, loading } = useProducts({ q: name.value })
+const { getProducts, products, filters, pagination, loading, perPage } = useProducts({ q: name.value })
 
 watch(() => route.query.q, (q) => {
   name.value = String(q ?? "")

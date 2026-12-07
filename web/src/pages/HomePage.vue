@@ -1,9 +1,10 @@
 <template>
-<div class="p-2 flex flex-col gap-2">
+<div class="grid gap-6 p-2 lg:grid-cols-[minmax(0,1.25fr)_minmax(20rem,0.75fr)] lg:items-stretch lg:gap-x-8 lg:gap-y-10">
+  <section class="flex flex-col gap-3">
     <div class="text-accent text-small">
         SEGUIMIENTO DIARIO DE PRECIOS
     </div>
-    <div class="text-h2 font-bold leading-tight">
+    <div class="text-h2 font-bold leading-tight md:text-h1">
         ¿Está caro hoy? Compáralo con su histórico.
     </div>
     <div>
@@ -22,9 +23,10 @@
              </button>
            </div>
     </div>
-           <p v-if="homeProducts.error.value" class="text-down">No se pudieron cargar los datos.</p>
-           <div class=" p-4 rounded-lg border border-line bg-surface flex flex-col gap-3">
-               <strong>En su mínimo histórico hoy</strong>
+    <p v-if="homeProducts.error.value" role="alert" class="text-down">No se pudieron cargar los datos.</p>
+  </section>
+  <div class="flex flex-col gap-3 rounded-lg border border-line bg-surface p-4 lg:col-start-2 lg:row-start-1">
+               <strong class="text-h3 md:text-h2">En su mínimo histórico hoy</strong>
                <div class="flex flex-col gap-4" :aria-busy="homeProducts.loading.value">
                    <div v-if="homeProducts.loading.value" class="space-y-4" aria-hidden="true">
                        <div v-for="n in 3" :key="n" class="animate-pulse motion-reduce:animate-none flex items-center gap-3">
@@ -39,9 +41,9 @@
                    <ProductCardContent v-else v-for="product in homeProducts.historicalMinimumsProducts.value" :key="product.id" :product="product"/>
                </div>
            </div>
-    <div>
-           <div class="flex flex-col gap-4">
-               <div class="font-bold text-h4">Últimos 30 días</div>
+  <section class="flex flex-col gap-4 lg:col-span-2">
+           <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+               <div class="font-bold text-h3 md:text-h2">Últimos 30 días</div>
                <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
                 <ButtonGroup
                      :currentOption="trendTabs[selectedTab]"
@@ -49,8 +51,8 @@
                      @onChangeOption="(selectedOption) => selectedTab = selectedOption"
                 />
                </div>
-
-               <div class="bg-accent-subtle rounded-lg flex flex-col gap-2 p-2" :aria-busy="homeProducts.loading.value">
+           </div>
+               <div class="grid gap-2 rounded-lg bg-accent-subtle p-2 md:grid-cols-2 xl:grid-cols-3" :aria-busy="homeProducts.loading.value">
                  <template v-if="homeProducts.loading.value">
                    <ProductCardSkeleton v-for="n in 3" :key="n" />
                  </template>
@@ -58,8 +60,7 @@
                  v-for="product in selectedTrendProducts" :key='`${product.id}-${selectedTab}`'
                  :product="product"/>
                </div>
-           </div>
-    </div>
+  </section>
 </div>
 </template>
 

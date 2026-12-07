@@ -1,3 +1,6 @@
+export const TREND_PAGE_SIZE = 10
+export const TREND_DESKTOP_PAGE_SIZE = 12
+
 export const TREND_PERIODS = {
   '7 d': '7',
   '30 d': '30',

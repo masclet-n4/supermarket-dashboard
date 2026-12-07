@@ -1,6 +1,6 @@
 <template>
 <div class="rounded-lg border border-line bg-surface p-4 transition-shadow hover:shadow-sm">
-  <ProductCardContent :product="product" />
+  <ProductCardContent :product="product" desktop-card />
 </div>
 </template>
 

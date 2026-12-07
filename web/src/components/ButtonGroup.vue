@@ -13,7 +13,7 @@
         type="button"
         :aria-pressed="selectedOption === index"
         :class="selectedOption === index ? 'font-semibold text-accent' : 'text-ink-2'"
-        class="relative z-10 flex min-h-10 min-w-0 flex-1 items-center justify-center rounded px-2 text-small transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        class="relative z-10 flex min-h-10 min-w-0 flex-1 items-center justify-center rounded px-2 text-small md:text-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         @click="selectedOption = index; emit('onChangeOption', index)"
       >
         {{ tab }}
@@ -21,7 +21,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 const { optionsList, currentOption } = defineProps < {
   optionsList: any[],
@@ -38,5 +38,9 @@ const currentIndexOption = computed(() => {
 })
 
 const selectedOption = ref(currentIndexOption?.value || 0)
+
+watch(() => currentOption, (option) => {
+  if (option !== undefined) selectedOption.value = optionsList.findIndex((item) => item === option)
+})
 
 </script>

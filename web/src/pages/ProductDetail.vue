@@ -1,7 +1,7 @@
 <template>
-<div v-if="id && detailsLoading" class="flex animate-pulse motion-reduce:animate-none flex-col gap-4 p-2" aria-busy="true" aria-label="Cargando producto">
-    <div class="flex gap-3">
-        <div class="aspect-square w-1/3 shrink-0 rounded-lg bg-skeleton"></div>
+<div v-if="id && detailsLoading" class="flex animate-pulse motion-reduce:animate-none flex-col gap-4 p-2 md:gap-6 md:p-4" aria-busy="true" aria-label="Cargando producto">
+    <div class="flex gap-3 md:gap-8">
+        <div class="aspect-square w-1/3 shrink-0 rounded-lg bg-skeleton md:w-56"></div>
         <div class="flex flex-1 flex-col justify-center gap-3">
             <div class="h-4 w-1/3 rounded bg-skeleton"></div>
             <div class="h-3 w-1/2 rounded bg-skeleton"></div>
@@ -12,39 +12,39 @@
     <div class="h-8 w-1/3 rounded bg-skeleton"></div>
     <div class="rounded-lg border border-line bg-surface p-4">
         <div class="mb-4 h-4 w-1/3 rounded bg-skeleton"></div>
-        <div class="h-64 rounded-md bg-skeleton"></div>
+        <div class="h-64 rounded-md bg-skeleton md:h-80"></div>
     </div>
-    <div class="grid grid-cols-2 gap-2">
+    <div class="grid grid-cols-2 gap-2 md:grid-cols-3">
         <div v-for="n in 3" :key="n" class="h-24 rounded-lg border border-line bg-skeleton"></div>
     </div>
 </div>
 <p v-else-if="id && detailsError" role="alert" class="p-2 text-down">No se pudo cargar el producto.</p>
-<div v-else-if="id && product.name" :key="product.id" class="flex flex-col gap-3 p-2">
-    <div class="flex gap-2">
-        <ProductImage class="w-1/3 shrink-0"  :url="product.imageUrl"/>
-        <div class="flex flex-col gap-1">
+<div v-else-if="id && product.name" :key="product.id" class="flex flex-col gap-4 p-2 md:gap-6 md:p-4">
+    <div class="flex items-center gap-3 md:gap-8">
+        <ProductImage class="w-1/3 shrink-0 md:w-56" :url="product.imageUrl"/>
+        <div class="flex min-w-0 flex-1 flex-col gap-2">
            <div class="flex gap-2">
                <SupermarketBadge :supermarketName="product.supermarket?.name ?? ''"/>
            </div>
            <div class="text-small text-ink-muted">
                {{product.brand}} · {{product.origin}}
            </div>
-           <div class="text-price font-semibold leading-snug">
+           <div class="text-price font-semibold leading-snug md:text-h1">
                {{product.name}}
+           </div>
+           <div class="text-small text-ink-muted">
+               {{product.quantity}} {{product.quantityUnit}} · EAN {{product.ean}}
+           </div>
+           <div class="num mt-1 flex flex-wrap items-baseline gap-3 text-h1 font-semibold md:text-display">
+               {{formatEs(product.packagePrice)}} €<div class="text-small font-normal text-ink-muted">{{formatEs(product.referencePrice)}} €/{{product.quantityUnit}}</div>
            </div>
         </div>
     </div>
-    <div class="text-small text-ink-muted">
-        {{product.quantity}} {{product.quantityUnit}} · EAN {{product.ean}}
-    </div>
-    <div class="num flex items-baseline gap-3 text-h1 font-semibold">
-        {{formatEs(product.packagePrice)}} €<div class="text-small font-normal text-ink-muted"> {{formatEs(product.referencePrice)}} €/{{product.quantityUnit}} </div>
-    </div>
 
-    <div class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4">
+    <div class="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 md:p-6">
         <div class="flex items-center justify-between gap-2">
-            <div class="font-semibold text-h3">Histórico (€/{{product.quantityUnit}})</div>
-            <div class="shrink-0 text-meta text-ink-muted">{{historic.length}} registros</div>
+            <div class="font-semibold text-h3 md:text-h2">Histórico (€/{{product.quantityUnit}})</div>
+            <div class="shrink-0 text-small text-ink-muted">{{historic.length}} registros</div>
         </div>
         <div class="relative flex w-full max-w-md rounded-md bg-subtle p-1">
             <ButtonGroup
@@ -53,34 +53,35 @@
                  @onChangeOption="handlePeriodChange"
             />
         </div>
-        <div class="h-64 w-full" :aria-busy="historicLoading && historic.length === 0">
+        <div class="h-64 w-full md:h-80" :aria-busy="historicLoading && historic.length === 0">
             <div v-if="historicLoading && historic.length === 0" class="h-full animate-pulse motion-reduce:animate-none rounded-md bg-skeleton" aria-hidden="true"></div>
             <p v-else-if="historicError && historic.length === 0" role="alert" class="pt-4 text-small text-down">No se pudo cargar el histórico.</p>
             <VChart v-else :option="option" autoresize />
         </div>
     </div>
 
-    <div class="grid grid-cols-2 gap-2">
-        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3">
-            <div class="text-meta text-ink-muted">Cambio de precio (%)</div>
+    <div class="grid grid-cols-2 gap-2 md:grid-cols-3 md:gap-3">
+        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3 md:p-4">
+            <div class="text-small text-ink-muted">Cambio de precio (%)</div>
             <div class="num text-price font-semibold">
                 <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMeanPercent" metric="percent"/>
             </div>
         </div>
-        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3">
-            <div class="text-meta text-ink-muted">Cambio de precio (€/{{product.quantityUnit}})</div>
+        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3 md:p-4">
+            <div class="text-small text-ink-muted">Cambio de precio (€/{{product.quantityUnit}})</div>
             <div class="num text-price font-semibold">
                 <PrettyStat :withoutBg="true" :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.priceDifferenceFromMean" metric="absolute" :quantityUnit="product.quantityUnit ?? ''"/>
             </div>
         </div>
-        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3">
-            <div class="text-meta text-ink-muted">Cambios de precio</div>
+        <div class="flex min-w-0 flex-col gap-2 rounded-lg border border-line bg-surface p-3 md:p-4">
+            <div class="text-small text-ink-muted">Cambios de precio</div>
             <div class="num text-price font-semibold">
               <PrettyStat withoutBg :num="stats[PERIOD_STATS_MAP[selectedPeriod]]?.numChanges" :isChanges="true"/>
             </div>
         </div>
     </div>
 
+    <div class="grid gap-3 md:grid-cols-2">
     <div class="flex flex-col gap-2 rounded-lg border border-line bg-surface p-4">
         <details>
           <summary class="cursor-pointer font-semibold text-ink">Alérgenos</summary>
@@ -105,10 +106,11 @@
         </details>
     </div>
 
-    <a :href="product.sourceUrl ?? undefined" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-small font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2">
+    <a :href="product.sourceUrl ?? undefined" class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-small font-semibold text-white transition hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 md:col-span-2 md:mx-auto md:w-auto md:min-w-56">
         Ver en {{product.supermarket?.name}}
         <img :src="BrowseIcon" alt="" class="size-4" />
     </a>
+    </div>
 
 </div>
 

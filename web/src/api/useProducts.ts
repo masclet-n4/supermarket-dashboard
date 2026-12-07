@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { DEFAULT_FILTER, PRODUCTS_SORT_MAP, type ProductsFilters } from '../enums/products'
+import { DEFAULT_FILTER, PRODUCTS_DESKTOP_PAGE_SIZE, PRODUCTS_PAGE_SIZE, PRODUCTS_SORT_MAP, type ProductsFilters } from '../enums/products'
 import { SUPERMARKETS } from '../enums'
 
 export function useProducts(initial: Partial<ProductsFilters> = {}) {
@@ -8,6 +8,9 @@ export function useProducts(initial: Partial<ProductsFilters> = {}) {
   const loading = ref(false)
   const error = ref(false)
   const pagination = ref({ page: 1, totalPages: 1 })
+  const perPage = window.matchMedia('(min-width: 1280px)').matches
+    ? PRODUCTS_DESKTOP_PAGE_SIZE
+    : PRODUCTS_PAGE_SIZE
 
   async function getProducts(newFilters = filters.value) {
     filters.value = newFilters
@@ -19,7 +22,8 @@ export function useProducts(initial: Partial<ProductsFilters> = {}) {
       const params = new URLSearchParams({
         sort: PRODUCTS_SORT_MAP[sort],
         q,
-        page: String(page)
+        page: String(page),
+        perPage: String(perPage)
       })
       const supermarketMapped = SUPERMARKETS[supermarket]
 
@@ -43,5 +47,5 @@ export function useProducts(initial: Partial<ProductsFilters> = {}) {
 
   void getProducts()
 
-  return { filters, products, loading, error, getProducts, pagination }
+  return { filters, products, loading, error, getProducts, pagination, perPage }
 }
